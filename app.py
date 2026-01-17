@@ -9,7 +9,7 @@ os.environ['GRPC_VERBOSITY'] = 'ERROR'
 os.environ['GLOG_minloglevel'] = '2'
 
 # 2. 페이지 설정
-st.set_page_config(page_title="AI 분석기 Final", page_icon="📊", layout="wide")
+st.set_page_config(page_title="AI 분석기 Final", layout="wide")
 
 # 3. API 키 설정 (하이브리드 방식)
 # 배포 시엔 Secrets에서, 로컬에선 입력창에서 받음
@@ -25,11 +25,11 @@ if not api_key:
         api_key = os.environ["GOOGLE_API_KEY"]
     else:
         with st.sidebar:
-            st.warning("⚠️ API 키 설정 필요")
+            st.warning("API 키 설정 필요")
             api_key = st.text_input("Google API Key 입력", type="password")
 
 if not api_key:
-    st.info("👈 왼쪽 사이드바에 API 키를 입력해주세요.")
+    st.info("왼쪽 사이드바에 API 키를 입력해주세요.")
     st.stop()
 
 # 4. 모델 설정 (사용자 환경에 최적화된 2.0 Flash 사용)
@@ -49,14 +49,14 @@ def generate_with_retry(prompt, max_retries=3):
             if "429" in error_msg or "Quota" in error_msg:
                 # 속도 제한 걸리면 조금 길게 대기
                 with st.sidebar:
-                    st.toast(f"🚦 속도 조절 중... ({attempt+1}/{max_retries})")
+                    st.toast(f"속도 조절 중... ({attempt+1}/{max_retries})")
                 time.sleep(10)
             else:
                 time.sleep(1)
     return "FAIL"
 
 # --- 메인 UI 시작 ---
-st.title("📊 AI 데이터 분석기 (Pro Ver.)")
+st.title("AI 데이터 분석기 (Pro Ver.)")
 st.caption("AI가 데이터를 먼저 읽고 주제를 찾거나, 정해진 기준으로 분류합니다.")
 
 uploaded_file = st.file_uploader("CSV 파일 업로드 (열 이름 'comment' 필수)", type=["csv"])
@@ -67,7 +67,7 @@ if uploaded_file is not None:
     st.dataframe(df.head())
 
     if 'comment' not in df.columns:
-        st.error("❌ CSV 파일에 'comment' 열이 없습니다. 확인해주세요.")
+        st.error("CSV 파일에 'comment' 열이 없습니다. 확인해주세요.")
     else:
         st.markdown("---")
         st.subheader("2. 분석 모드 선택")
@@ -81,7 +81,7 @@ if uploaded_file is not None:
 
         # 모드에 따른 로직 분기
         if "스스로" in analysis_mode:
-            st.info("🕵️ AI가 데이터 일부를 먼저 읽고, 가장 중요한 주제 4가지를 뽑아냅니다.")
+            st.info("AI가 데이터 일부를 먼저 읽고, 가장 중요한 주제 4가지를 뽑아냅니다.")
             if st.button("Step 1. 주제 탐색 시작"):
                 with st.spinner("데이터를 분석하여 분류 기준을 수립 중입니다..."):
                     # 샘플링
@@ -101,18 +101,18 @@ if uploaded_file is not None:
                         st.error("주제 발견에 실패했습니다. 잠시 후 다시 시도해주세요.")
                     else:
                         st.session_state.final_categories = categories
-                        st.success(f"✅ AI가 발견한 주제: {categories}")
+                        st.success(f"AI가 발견한 주제: {categories}")
         
         else: # B 모드 (기본)
-            st.info("💡 가장 보편적인 [긍정, 부정, 중립, 질문] 4가지 기준으로 분류합니다.")
+            st.info("가장 보편적인 [긍정, 부정, 중립, 질문] 4가지 기준으로 분류합니다.")
             if st.button("Step 1. 기준 설정"):
                 st.session_state.final_categories = "긍정, 부정, 중립, 질문"
-                st.success("✅ 분류 기준 설정됨: 긍정, 부정, 중립, 질문")
+                st.success("분류 기준 설정됨: 긍정, 부정, 중립, 질문")
 
         # 3. 전체 분류 실행 (공통 로직)
         if "final_categories" in st.session_state:
             st.markdown("---")
-            st.write(f"### 🎯 확정된 기준: **[{st.session_state.final_categories}]**")
+            st.write(f"### 확정된 기준: **[{st.session_state.final_categories}]**")
             
             if st.button("Step 2. 전체 데이터 분류 시작 🚀"):
                 progress_bar = st.progress(0)
@@ -145,7 +145,7 @@ if uploaded_file is not None:
                 
                 # 결과 저장
                 df['분석_결과'] = results
-                status_text.text("✅ 모든 분석이 완료되었습니다!")
+                status_text.text("모든 분석이 완료되었습니다!")
                 st.success("분석 완료!")
                 
                 st.write("### 최종 결과")
@@ -154,8 +154,9 @@ if uploaded_file is not None:
                 # 다운로드 버튼
                 csv = df.to_csv(index=False).encode('utf-8-sig')
                 st.download_button(
-                    label="📥 결과 CSV 다운로드",
+                    label="결과 CSV 다운로드",
                     data=csv,
                     file_name="ai_analysis_result.csv",
                     mime="text/csv"
                 )
+
